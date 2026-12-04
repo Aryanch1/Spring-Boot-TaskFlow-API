@@ -1,0 +1,65 @@
+package com.aryanmouli.taskflow.controller;
+
+import com.aryanmouli.taskflow.dto.ProjectRequest;
+import com.aryanmouli.taskflow.dto.ProjectResponse;
+import com.aryanmouli.taskflow.dto.ProjectSummaryResponse;
+import com.aryanmouli.taskflow.service.ProjectService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/projects")
+public class ProjectController {
+
+    private final ProjectService projectService;
+
+    public ProjectController(ProjectService projectService) {
+        this.projectService = projectService;
+    }
+
+    @PostMapping
+    public ResponseEntity<ProjectResponse> createProject(@Valid @RequestBody ProjectRequest request) {
+        ProjectResponse response = ProjectResponse.fromEntity(projectService.createProject(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping
+    public List<ProjectResponse> listProjects() {
+        return projectService.listProjects().stream()
+                .map(ProjectResponse::fromEntity)
+                .toList();
+    }
+
+    @GetMapping("/{id}")
+    public ProjectResponse getProject(@PathVariable Long id) {
+        return ProjectResponse.fromEntity(projectService.getProject(id));
+    }
+
+    @PutMapping("/{id}")
+    public ProjectResponse updateProject(@PathVariable Long id,
+                                         @Valid @RequestBody ProjectRequest request) {
+        return ProjectResponse.fromEntity(projectService.updateProject(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProject(@PathVariable Long id) {
+        projectService.deleteProject(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/summary")
+    public ProjectSummaryResponse getSummary(@PathVariable Long id) {
+        return projectService.getSummary(id);
+    }
+}
